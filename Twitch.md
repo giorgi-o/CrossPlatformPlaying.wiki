@@ -13,3 +13,5 @@ Headers:
 Body:
  '[{"operationName":"OnlineFriends","variables":{},"extensions":{"persistedQuery":{"version":1,"sha256Hash":"4fecfced6ce413ffa2eee3c6ce09cddd8fb251763c594c26fba5108cf2b92e69"}}}]'
 ```
+
+That being said, twitch presences tend to have a huge delay. During testing I've had twitch say that I was still watching a stream 10 minutes after I had closed the tab.
