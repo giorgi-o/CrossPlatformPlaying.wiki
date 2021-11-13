@@ -102,3 +102,9 @@ There are two "games" being played, *keystone* and *valorant*. Keystone is simpl
 Note: If a friend has downloaded the "Riot Mobile" app (formerly League+), they will always return a keystone presence regardless of whether they are online or not.
 
 To get started with the format of Valorant presences, check out the bottom of [this page](https://github.com/floxay/ValorantRichPresence/wiki/How-it-works-(and-snippets)).
+
+## Acknowledgements
+
+- [molenzwiebel](https://github.com/molenzwiebel)'s [Deceive](https://github.com/molenzwiebel/Deceive) source code, which helped me tremendously in figuring out Riot's XMPP, and even how XMPP works in the first place. That man is either a genius, or works for Riot Games
+- The [Valorant App Developers](https://discord.gg/a9yzrw3KAm) Discord Server, with a special thanks to [Hamper](https://github.com/OwOHamper) and his vast knowledge of everything Valorant and helping me get the plugin to a usable state
+- [techchrism](https://github.com/techchrism)'s [Valorant API Docs](https://github.com/techchrism/valorant-api-docs) on how Riot's auth works
