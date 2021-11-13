@@ -100,3 +100,5 @@ There are two "games" being played, *keystone* and *valorant*. Keystone is simpl
 `<s.t>` contains the timestamp the presence was last updated. If a Riot client or game receives multiple presences for the same game, it displays the one with the most recent timestamp.
 
 Note: If a friend has downloaded the "Riot Mobile" app (formerly League+), they will always return a keystone presence regardless of whether they are online or not.
+
+To get started with the format of Valorant presences, check out the bottom of [this page](https://github.com/floxay/ValorantRichPresence/wiki/How-it-works-(and-snippets)).
