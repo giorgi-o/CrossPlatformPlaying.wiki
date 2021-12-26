@@ -24,11 +24,11 @@ With that out of the way, here is how to connect to Epic's XMPP services.
 
 ## Prerequisites
 
-As mentioned above, Epic has 8 different ways of obtaining an access token, so pick and choose whichever one suits your use case best, although I personally recommend [auth code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/authorization_code.md) if you are logged in on your browser, or [exchange code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/exchange_code.md) if you are logged in on the launcher. You can use both of these to obtain both an access token that lasts 8 hours, and a refresh token that lasts 23 days that can be used to generate access tokens.
+As mentioned above, Epic has 8 different [ways](https://github.com/MixV2/EpicResearch/tree/master/docs/auth/grant_types) of obtaining an access token, so pick and choose whichever one suits your use case best, although I personally recommend [auth code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/authorization_code.md) if you are logged in on your browser, or [exchange code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/exchange_code.md) if you are logged in on the launcher. You can use any of these to obtain both an access token that lasts 8 hours, and a refresh token that lasts 23 days that can be used to generate access tokens.
 
-Make sure you include `&token_type=eg1` in the auth URL to get a JWT token instead of whatever else it gives you by default.
+Make sure you include `&token_type=eg1` in the auth URL to get a JWT instead of whatever else it gives you by default.
 
-When authenticating, you will have to choose a [auth client](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/auth_clients.md), which basically represents which platform you are "authenticating" from. The popular choice among the Epic dev community seems to be `fortniteIOSGameClient` (Forntite on iOS), although I opted to use `launcherAppClient2` (the desktop Epic Games Launcher) so that I am guaranteed to receive presences of other games than Fortnite.
+When authenticating, you will have to choose an [auth client](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/auth_clients.md), which basically represents which platform you are "authenticating" from. The popular choice among the Epic dev community seems to be `fortniteIOSGameClient` (Forntite on iOS), although I opted to use `launcherAppClient2` (the desktop Epic Games Launcher) so that I am guaranteed to receive presences of other games than Fortnite.
 
 ## Connecting to the XMPP server
 
@@ -50,7 +50,7 @@ Make sure to replace `[AUTH STRING]` with the auth string.
 
 ## The auth string
 
-The auth string is made up of the account ID you're authenticating with, and the access token. You can [extract](http://calebb.net/) the account ID from the token, make sure to remove the `eg1~` at the beginning.
+The auth string is made up of the account ID you're authenticating with, and the access token. You can [extract](http://calebb.net/) the account ID from the token by getting the `sub`, make sure to remove the `eg1~` at the beginning.
 
 Once you got these, the auth string is simply the account ID and token separated using the [null character](https://en.wikipedia.org/wiki/Null_character):
 
@@ -73,8 +73,8 @@ Weirdly enough, if you simply send a whitespace character every minute (just lik
 When launching a game on Epic Games, two presence messages are sent, the game opening and the launcher closing. Here is what they look like:
 
 ```xml
-<presence from="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[launcher session id]" to="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[session id]" xmlns="jabber:client"><status>{"Status":"","bIsPlaying":false,"bIsJoinable":false,"bHasVoiceSupport":false,"SessionId":"","Properties":{"OverrideAppId_s":"33956bcb55d4452d8c47e16b94e294bd"}}</status><delay stamp="2069-10-20T12:34:56.789Z" xmlns="urn:xmpp:delay"/></presence>
-<presence from="[account id]@prod.ol.epicgames.com/V2:launcher:   ::[game session id]"     to="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[session id]" type="unavailable">   <status>{            "bIsPlaying":false,"bIsJoinable":false, "hasVoiceSupport":false,"SessionId":"","Properties":{                                                    }}</status>                                                                </presence>
+<presence from="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[short session id]"  to="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[session id]" xmlns="jabber:client"><status>{"Status":"","bIsPlaying":false,"bIsJoinable":false,"bHasVoiceSupport":false,"SessionId":"","Properties":{"OverrideAppId_s":"33956bcb55d4452d8c47e16b94e294bd"}}</status><delay stamp="2069-10-20T12:34:56.789Z" xmlns="urn:xmpp:delay"/></presence>
+<presence from="[account id]@prod.ol.epicgames.com/V2:launcher:   ::[longer session id]" to="[account id]@prod.ol.epicgames.com/V2:launcher:WIN::[session id]" type="unavailable">   <status>{            "bIsPlaying":false,"bIsJoinable":false, "hasVoiceSupport":false,"SessionId":"","Properties":{                                                    }}</status>                                                                </presence>
 ```
 
 (I've added spaces to make it easier to read and compare the presences)
@@ -99,7 +99,7 @@ Oh and the launcher closing message has `type="unavailable"`.
 
 ### Namespaces
 
-In typical Epic fashion, all games on the Epic Games store, have not one, not two, but at least three different IDs per game, and probably more I'm not aware of. 
+In typical Epic fashion, all games on the Epic Games store have not one, not two, but at least three different IDs per game, and probably more I'm not aware of. 
 
 One of them is the namespace of the game, and the way I've found of getting the name of the game from the namespace is by using [Epic's GraphQL](https://github.com/Tectors/EpicGraphql/tree/main/docs/graphql), more specifically the [searchStoreQuery](https://github.com/Tectors/EpicGraphql/blob/main/docs/graphql/catalog/searchStoreQuery.graphql). This is what the Epic Games Store search used up until a while ago, so I don't think it will work on unlisted games, and I'm not sure how long the GQL service will be up if the store doesn't use it anymore. Then again, Epic do like keeping old servers online for no reason...
 
@@ -122,7 +122,7 @@ Some games, typically the more high-profile ones (GTA V, Paladins, Satisfactory.
 ```
 
 So:
-- The first one appears to be the launcher indicating Rocket League was launched (notice the OverrideAppId_s)
+- The first one appears to be the launcher indicating Rocket League was launched (notice the `OverrideAppId_s`)
 - The second one is the launcher closing, but contains a Rocket League style session id (they are longer and have dashes) that is never used again
 - The third one is from Rocket League itself
 
