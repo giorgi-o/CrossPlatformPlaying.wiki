@@ -1,4 +1,4 @@
-Riot Games use an XMPP server with a custom authentication mechanism to broadcast the presence of all their games.
+Riot Games use an XMPP server with a custom authentication mechanism to broadcast the presence of all their games, as well as for friend requests and chat messages.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ To authenticate with the XMPP server, you will need two tokens, an RSO token and
 
 The methods of obtaining an RSO token are documented [here](https://github.com/techchrism/valorant-api-docs/tree/trunk/docs/Riot%20Auth).
 
-The plugin uses [GET Cookie Reauth](https://github.com/techchrism/valorant-api-docs/blob/trunk/docs/Riot%20Auth/GET%20Cookie%20Reauth.md) which lets it get a new token using the player's cookies. This avoids the hassle of two-factor authentication and google sign in, while also allowing us not store the user's password in plain text.
+The plugin uses [GET Cookie Reauth](https://github.com/techchrism/valorant-api-docs/blob/trunk/docs/Riot%20Auth/GET%20Cookie%20Reauth.md) which lets it get a new token using the player's cookies. This avoids the hassle of two-factor authentication and Google sign in, while also allowing us not store the user's password in plain text.
 
 ### PAS
 
@@ -52,6 +52,15 @@ Note your XMPP region is not the same as your account region, although the map o
 Once you send these messages, you should be authenticated and ready to ask for the friends list and presences.
 
 **NOTE:** Riot likes to split up large messages into two or more chunks somewhat arbitrarily. Make sure you have got the complete XML message before you start processing it.
+
+## Setting the entitlements token
+
+According to [ev3nvy](https://github.com/ev3nvy), You can set the entitlements token using the following request:
+```xml
+<iq id="xmpp_entitlements_0" type="set"><entitlements xmlns="urn:riotgames:entitlements"><token xmlns="">${entitlements token}</token></entitlements></iq>
+```
+
+It isn't needed for sending and receiving presences. It might be needed for other XMPP operations such as friend requests or chat messages, but I haven't tested those.
 
 ## Getting the friends list
 
@@ -101,10 +110,65 @@ There are two "games" being played, *keystone* and *valorant*. Keystone is simpl
 
 Note: If a friend has downloaded the "Riot Mobile" app (formerly League+), they will always return a keystone presence regardless of whether they are online or not.
 
-To get started with the format of Valorant presences, check out the bottom of [this page](https://github.com/floxay/ValorantRichPresence/wiki/How-it-works-(and-snippets)).
+## Valorant presences
+
+You're probably best off reading [my code](https://github.com/giorgi-o/CrossPlatformPlaying/blob/1052dae6e1007c020f6f762cab35989214bcdb92/CrossPlatformPlaying.plugin.js#L1846) for how to interpret the data, but here's the simple english version anyway.
+
+The presence is sent as a [base64](https://www.base64decode.org/) encoded JSON object. To see all possible values, check out the bottom of [this page](https://github.com/floxay/ValorantRichPresence/wiki/How-it-works-(and-snippets)).
+
+There are three main `sessionLoopState`s a presence can be in: `MENUS` for the menu, `PREGAME` for agent select and `INGAME` for when your friend is suffering in game.
+
+### Stateless variables
+
+Some data is the same regardless of what state the friend is in:
+
+- `competitiveTier` is the current rank: 0 is for unranked, 3 for iron 1, 4 for iron 2... up to 24 for radiant
+- `matchMap` is the interal game asset path to the current map
+  - For example, `/Game/Maps/Triad/Triad` is the path for Haven. Use [Valorant-API](https://valorant-api.com/v1/maps) to get the actual name
+  - The exception is for the range, where the map is simply `"Range"`
+  - If the player is in the menus setting up a custom game, `matchMap` is set to the map they selected. It's an empty string otherwise.
+- `queueId` is the ID of the current gamemode. For custom games, it's an empty string for some reason
+- `partyVersion` is the timestamp at which the party was last changed
+- Use [Valorant-API](https://dash.valorant-api.com/) to get useful data out of `playerCardId`, `playerTitleId` and `preferredLevelBorderId`
+
+### Menu
+
+`partyState` is the main thing to look at:
+- `"DEFAULT"` when sitting in the lobby
+- `"MATCHMAKING"` when in the queue (you may find `queueEntryTime` useful)
+- `"MATCHMADE_GAME_STARTING"` for the **MATCH FOUND** screen
+- `"CUSTOM_GAME_SETUP"` for when setting up a custom game
+
+### Pregame
+
+Not much to say about this one. Then again, there's not much to do in agent select other than pick an agent.
+
+### In Game
+
+If the party leader is still in the loading screen, `partyOwnerMatchCurrentTeam` will be an empty string.
+
+You can get the score using `partyOwnerMatchScoreAllyTeam` and `partyOwnerMatchScoreEnemyTeam`.
+
+If the player is in a custom game, `customGameTeam` can be `"TeamOne"`, `"TeamTwo"` or `"TeamSpectate"`.
+
+## League of Legends & TFT
+
+League of Legends and Teamfight Tactics presences are also sent over the same XMPP connection.
+
+I don't play League or TFT so I don't have much knowledge on what most variables mean. You can probably have a look at [my code](https://github.com/giorgi-o/CrossPlatformPlaying/blob/1052dae6e1007c020f6f762cab35989214bcdb92/CrossPlatformPlaying.plugin.js#L2176) which I made using a combination of educated guessing and asking friends.
+
+Oh, and [Wild Rift](https://wildrift.leagueoflegends.com/en-gb/) is also sent over XMPP. No data other than "this guy opened the app" is sent though.
+
+Finally, for the (very few remaining) players of [Runeterra](https://playruneterra.com/en-us/)... sorry :P
 
 ## Acknowledgements
 
 - [molenzwiebel](https://github.com/molenzwiebel)'s [Deceive](https://github.com/molenzwiebel/Deceive) source code, which helped me tremendously in figuring out Riot's XMPP, and even how XMPP works in the first place. That man is either a genius, or works for Riot Games
 - The [Valorant App Developers](https://discord.gg/a9yzrw3KAm) Discord Server, with a special thanks to [Hamper](https://github.com/OwOHamper) and his vast knowledge of everything Valorant and helping me get the plugin to a usable state
 - [techchrism](https://github.com/techchrism)'s [Valorant API Docs](https://github.com/techchrism/valorant-api-docs) on how Riot's auth works
+
+## Resources
+
+To learn more, there are two ways of reading the XMPP communication between the game and Riot's servers:
+- For Valorant, you can use [riot-xmpp-mitm](https://github.com/ValorantDevelopers/riot-xmpp-mitm) made by [Burak](https://github.com/BurakDev)
+- Clone the [Deceive](https://github.com/molenzwiebel/Deceive) repo and run it using Visual Studio, it should output the XMPP to the debug console
