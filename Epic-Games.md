@@ -22,6 +22,16 @@ I was hoping that with the switch to Unreal Engine 5, they would have a chance t
 
 With that out of the way, here is how to connect to Epic's XMPP services.
 
+## Update
+
+The Epic Games launcher no longer receives rich presences over XMPP, but over [STOMP](https://stomp.github.io/) instead.
+
+From my initial research, the connection happens over a WebSocket to `connect.ol.epicgames.com`, and the authentication seems to happen using cookies.
+
+Unfortunately, the WebSockets API [doesn't let you set custom headers](https://security.stackexchange.com/a/174352), including cookies. The solution would then be for me to either find and link an alternate WebSocket library that supports headers, or make one myself.
+
+Fortunately, the Fortnite game itself still uses XMPP, so Fortnite presences are still sent over XMPP to the launcher.
+
 ## Prerequisites
 
 As mentioned above, Epic has 8 different [ways](https://github.com/MixV2/EpicResearch/tree/master/docs/auth/grant_types) of obtaining an access token, so pick and choose whichever one suits your use case best, although I personally recommend [auth code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/authorization_code.md) if you are logged in on your browser, or [exchange code](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/grant_types/exchange_code.md) if you are logged in on the launcher. You can use any of these to obtain both an access token that lasts 8 hours, and a refresh token that lasts 23 days that can be used to generate access tokens.
