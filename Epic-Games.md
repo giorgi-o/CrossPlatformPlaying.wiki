@@ -14,6 +14,7 @@ A few examples, if I may:
 
 - In the Fortnite presences, there is a variable "bFellToDeath" which represents whether the player died of fall damage. Not only is this a completely random thing to send, it doesn't send anything else about whether the player is alive or not, so if the player died to another player we have no way of knowing. But at least we know if they die of fall damage.
 - You're supposed to connect to Epic's XMPP using WebSockets. But if you happen to connect using a simple TLS stream, you will be greeted with another separate but fully functional XMPP server, with the exception that it always rejects your authentication. I spent multiple days trying to figure out why on earth I couldn't authenticate. Thank you Epic.
+- The Epic Games Launcher doesn't use XMPP to transmit friend presences anymore, it uses STOMP instead (which is why you can't DM friends anymore). However, the launcher still starts and maintains an XMPP connection, that it then proceeds to not use. To quote Asriel, "EGL keeps XMPP because their codebase had it hardcoded in. They don't use XMPP for anything".
 - In the STW game files, the [Mythic Storm King](https://fortnite.fandom.com/wiki/Mythic_Storm_King) is called "DUDEBRO". And the Battle Royale version is called "DADBRO". (ok admittedly this one's kinda funny. Source: Λssassinツ and Zagrion in the [discord](https://discord.gg/b2H6EGAmdQ)).
 
 I was hoping that with the switch to Unreal Engine 5, they would have a chance to somewhat rewrite the code from scratch, or at least take a step back and restructure the whole thing. It doesn't seem to be the case.
@@ -30,7 +31,7 @@ From my initial research, the connection happens over a WebSocket to `connect.ol
 
 Unfortunately, the WebSockets API [doesn't let you set custom headers](https://security.stackexchange.com/a/174352), including cookies. The solution would then be for me to either find and link an alternate WebSocket library that supports headers, or make one myself.
 
-Fortunately, the Fortnite game itself still uses XMPP, so Fortnite presences are still sent over XMPP to the launcher.
+Fortunately, the Fortnite game itself still uses XMPP, so full Fortnite presences are still sent over XMPP, as well as what other games your friends are playing. Unfortunately, that doesn't include those games' rich presence data.
 
 ## Prerequisites
 
