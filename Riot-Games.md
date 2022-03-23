@@ -169,6 +169,8 @@ Finally, for the (very few remaining) players of [Runeterra](https://playruneter
 
 ## Resources
 
-To learn more, there are two ways of reading the XMPP communication between the game and Riot's servers:
+[ev3nvy](https://github.com/ev3nvy) is making [a javascript library](https://github.com/ev3nvy/valorant-xmpp-client) for Riot's XMPP, go check it out.
+
+Otherwise, there are two ways of reading the XMPP communication between the game and Riot's servers:
 - For Valorant, you can use [riot-xmpp-mitm](https://github.com/ValorantDevelopers/riot-xmpp-mitm) made by [Burak](https://github.com/BurakDev)
 - Clone the [Deceive](https://github.com/molenzwiebel/Deceive) repo and run it using Visual Studio, it should output the XMPP to the debug console
