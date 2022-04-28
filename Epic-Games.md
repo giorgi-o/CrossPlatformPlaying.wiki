@@ -39,7 +39,7 @@ As mentioned above, Epic has 8 different [ways](https://github.com/MixV2/EpicRes
 
 Make sure you include `&token_type=eg1` in the auth URL to get a JWT instead of whatever else it gives you by default.
 
-When authenticating, you will have to choose an [auth client](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/auth_clients.md), which basically represents which platform you are "authenticating" from. The popular choice among the Epic dev community seems to be `fortniteIOSGameClient` (Forntite on iOS), although I opted to use `launcherAppClient2` (the desktop Epic Games Launcher) so that I am guaranteed to receive presences of other games than Fortnite.
+When authenticating, you will have to choose an [auth client](https://github.com/MixV2/EpicResearch/blob/master/docs/auth/auth_clients.md), which basically represents which platform you are "authenticating" from. The popular choice among the Epic dev community seems to be `fortniteIOSGameClient` (Fortnite on iOS), although I opted to use `launcherAppClient2` (the desktop Epic Games Launcher) so that I am guaranteed to receive presences of other games than Fortnite.
 
 ## Connecting to the XMPP server
 
@@ -281,7 +281,7 @@ Before analyzing `Properties`, it might be useful to compare the presence in the
 ```
 
 Let's go over the different properties of, well, `Properties`:
-- Note the properties that finish in `_i` are integers, `_s` for strings, `_b` for booleans and `_j` for objects
+- Note the properties that finish in `_i` are integers, `_s` for strings, `_b` for booleans and `_j` for JSON objects
 - `party.joininfodata.286331153_j`: if the name seems arbitrary, it's because it is.
   - If the party is private, it will only contain `{"bIsPrivate":true}`
   - A plausible theory sent in the discord is that `286331153` most likely represents a Battle Royale/Creative party (as opposed to a STW one)
