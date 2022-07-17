@@ -122,7 +122,7 @@ There are three main `sessionLoopState`s a presence can be in: `MENUS` for the m
 
 Some data is the same regardless of what state the friend is in:
 
-- `competitiveTier` is the current rank: 0 is for unranked, 3 for iron 1, 4 for iron 2... up to 24 for radiant
+- `competitiveTier` is the current rank: 0 is for unranked, 3 for Iron 1, 4 for Iron 2... up to 27 for Radiant
 - `matchMap` is the interal game asset path to the current map
   - For example, `/Game/Maps/Triad/Triad` is the path for Haven. Use [Valorant-API](https://valorant-api.com/v1/maps) to get the actual name
   - The exception is for the range, where the map is simply `"Range"`
@@ -173,4 +173,6 @@ Finally, for the (very few remaining) players of [Runeterra](https://playruneter
 
 Otherwise, there are two ways of reading the XMPP communication between the game and Riot's servers:
 - For Valorant, you can use [riot-xmpp-mitm](https://github.com/ValorantDevelopers/riot-xmpp-mitm) made by [Burak](https://github.com/BurakDev)
-- Clone the [Deceive](https://github.com/molenzwiebel/Deceive) repo and run it using Visual Studio, it should output the XMPP to the debug console
+- Clone the [Deceive](https://github.com/molenzwiebel/Deceive) repo and run it using Visual Studio, it should output the XMPP traffic to the debug console
+
+Since you're here, check out [this writeup](https://gist.github.com/giorgi-o/e0fc2f6160a5fd43f05be8567ad6fdd7) on the state of the in-game API.
